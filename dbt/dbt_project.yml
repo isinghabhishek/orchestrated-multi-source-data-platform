@@ -1,0 +1,85 @@
+name: "data_platform"
+version: "1.0.0"
+config-version: 2
+
+# Profile to use (matches profiles.yml key)
+profile: "data_platform"
+
+# Model source paths
+model-paths: ["../models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# -------------------------------------------------------------------------
+# Model configurations by medallion layer
+# Each layer has its own tag, materialization strategy, and schema
+# -------------------------------------------------------------------------
+models:
+  data_platform:
+    # Bronze — raw, unmodified data as landed from source systems
+    # Partitioned by ingestion_date for efficient incremental scans (Req 12.3)
+    bronze:
+      +tags: ["bronze"]
+      +materialized: incremental
+      +schema: bronze
+      +on_schema_change: "append_new_columns"
+      +incremental_strategy: "append"
+      +meta:
+        layer: bronze
+        owner: "data-engineering"
+
+    # Silver — cleaned and conformed data
+    # Partitioned by ingestion_date (Req 12.3)
+    silver:
+      +tags: ["silver"]
+      +materialized: incremental
+      +schema: silver
+      +on_schema_change: "append_new_columns"
+      +incremental_strategy: "merge"
+      +meta:
+        layer: silver
+        owner: "data-engineering"
+
+    # Gold — aggregated, business-ready metrics
+    # Partitioned by business date (Req 12.3)
+    gold:
+      +tags: ["gold"]
+      +materialized: table
+      +schema: gold
+      +meta:
+        layer: gold
+        owner: "analytics"
+
+# -------------------------------------------------------------------------
+# Seed configurations
+# -------------------------------------------------------------------------
+seeds:
+  data_platform:
+    +schema: seeds
+
+# -------------------------------------------------------------------------
+# Snapshot configurations
+# -------------------------------------------------------------------------
+snapshots:
+  data_platform:
+    +target_schema: snapshots
+
+# -------------------------------------------------------------------------
+# Variable defaults (overridden at runtime by DbtRunner)
+# run_date and run_id are injected by the orchestrator (Req 5.3)
+# -------------------------------------------------------------------------
+vars:
+  run_date: "{{ run_started_at.strftime('%Y-%m-%d') }}"
+  run_id: "manual"
+  # Threshold for statistical sampling in DataContractValidator (Req 12.4)
+  sample_threshold_rows: 100000000
+  # Full-refresh flag — set to true for weekly full-refresh runs (Req 12.5)
+  full_refresh_override: false

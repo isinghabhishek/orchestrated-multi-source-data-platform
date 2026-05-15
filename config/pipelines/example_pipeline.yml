@@ -1,0 +1,52 @@
+# Example pipeline configuration — parsed by DAGFactory
+# See plugins/models.py for PipelineConfig schema
+
+dag_id: example_ingest_pipeline
+schedule_interval: "0 * * * *"   # hourly
+owner: data-engineering
+tags:
+  - bronze
+  - example
+
+sla_minutes: 45
+
+retry_policy:
+  max_retries: 3
+  retry_delay_seconds: 300        # 5 minutes
+  retry_exponential_backoff: true
+  max_retry_delay_seconds: 3600   # 1 hour
+  retryable_exceptions:
+    - ConnectionError
+    - TimeoutError
+
+sources:
+  - source_id: example_api
+    source_type: rest_api
+    connection_id: example_api_conn
+    extraction_mode: incremental
+    watermark_column: updated_at
+    destination_table: bronze.example_api_raw
+    schema_contract: bronze_example_api
+
+  - source_id: example_db
+    source_type: postgres
+    connection_id: example_postgres_conn
+    extraction_mode: incremental
+    watermark_column: created_at
+    destination_table: bronze.example_db_raw
+    schema_contract: bronze_example_db
+
+dbt_select: "tag:bronze tag:silver tag:gold"
+
+quality_gates:
+  - layer: bronze
+    checkpoint_name: bronze_checkpoint
+    failure_action: RAISE
+  - layer: silver
+    checkpoint_name: silver_checkpoint
+    failure_action: RAISE
+  - layer: gold
+    checkpoint_name: gold_checkpoint
+    failure_action: WARN
+
+cross_dag_dependencies: []

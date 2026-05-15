@@ -1,0 +1,54 @@
+# dbt connection profiles
+# Dev target uses DuckDB (file-based, no external service required)
+# Prod targets use Snowflake or BigQuery — credentials via env vars / secrets backend
+#
+# Usage:
+#   dbt run --target dev        # local DuckDB
+#   dbt run --target prod-sf    # Snowflake
+#   dbt run --target prod-bq    # BigQuery
+
+data_platform:
+  target: dev
+
+  outputs:
+    # -------------------------------------------------------------------------
+    # DEV — DuckDB (local file-based warehouse, zero infrastructure required)
+    # -------------------------------------------------------------------------
+    dev:
+      type: duckdb
+      path: "{{ env_var('DBT_DUCKDB_PATH', '../warehouse/dev.duckdb') }}"
+      threads: 4
+      schema: main
+
+    # -------------------------------------------------------------------------
+    # PROD — Snowflake
+    # All credentials sourced from environment variables (never hardcoded)
+    # -------------------------------------------------------------------------
+    prod-snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'TRANSFORMER') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'COMPUTE_WH') }}"
+      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'public') }}"
+      threads: 8
+      client_session_keep_alive: false
+      query_tag: "dbt-data-platform"
+
+    # -------------------------------------------------------------------------
+    # PROD — BigQuery
+    # Uses Application Default Credentials (ADC) or service account key via env
+    # -------------------------------------------------------------------------
+    prod-bigquery:
+      type: bigquery
+      method: "{{ env_var('BIGQUERY_AUTH_METHOD', 'oauth') }}"
+      project: "{{ env_var('BIGQUERY_PROJECT') }}"
+      dataset: "{{ env_var('BIGQUERY_DATASET', 'data_platform') }}"
+      threads: 16
+      timeout_seconds: 300
+      location: "{{ env_var('BIGQUERY_LOCATION', 'US') }}"
+      keyfile: "{{ env_var('BIGQUERY_KEYFILE', '') }}"
+      priority: interactive
+      retries: 3
