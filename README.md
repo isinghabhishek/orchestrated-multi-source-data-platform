@@ -148,8 +148,7 @@ orchestrated-multi-source-data-platform/
 ├── .gitignore
 └── README.md
 
-markdown
-Copy
+
 ---
 
 ## 🔌 Data Sources
@@ -195,10 +194,10 @@ Before you begin, ensure you have the following installed:
 
 ```bash
 git clone https://github.com/isinghabhishek/orchestrated-multi-source-data-platform.git
-cd orchestrated-multi-source-data-platform
-2. Create your environment file
-bash
-Copy
+cd orchestrated-multi-source-data-platform 
+
+### 2. Create your environment file
+```bash
 cp .env.example .env
 Edit .env and fill in your credentials (see Configuration).
 
