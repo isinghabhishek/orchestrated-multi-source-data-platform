@@ -49,9 +49,7 @@ The platform is containerized for portability and follows medallion architecture
 ---
 
 ## 🏗 Architecture
-markdown
-Copy
-┌─────────────┐   ┌─────────────┐   ┌─────────────┐   ┌─────────────┐
+    ┌─────────────┐   ┌─────────────┐   ┌─────────────┐   ┌─────────────┐
     │  REST API   │   │ PostgreSQL  │   │   Kafka     │   │  S3 / GCS   │
     └──────┬──────┘   └──────┬──────┘   └──────┬──────┘   └──────┬──────┘
            │                 │                 │                 │
@@ -82,8 +80,7 @@ Copy
             │  (Metabase) │  │  (Feature    │  │    APIs     │
             └─────────────┘  │   Store)     │  └─────────────┘
                              └─────────────┘
-markdown
-Copy
+                             
 > 📌 *Replace this ASCII diagram with an architecture image (`docs/architecture.png`) for a more polished look.*
 
 ---
